@@ -1,7 +1,6 @@
 ﻿using EventPlu.WebAPI.DTO;
 using EventPlu.WebAPI.Interfaces;
 using EventPlu.WebAPI.Models;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -21,7 +20,7 @@ public class LoginController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult Login(LoginDTO loginDto)
+    public IActionResult Login(LoginDTO loginDto, Claim[] claims)
     {
         try
         {
@@ -33,7 +32,7 @@ public class LoginController : ControllerBase
             }
 
             //1 = Definir as inforções que serão fornecidas no token - Payload
-            var claims = new[]
+            var Claims = new[]
             {
                
                 new Claim(JwtRegisteredClaimNames.Email, usuarioBuscado.Email!),
@@ -49,6 +48,14 @@ public class LoginController : ControllerBase
 
             //3 = Definir as credenciais do token
             var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+            //informações adicionais sobre o token - opcional
+            Claim[] claims1 = new[]
+            {
+                new Claim(JwtRegisteredClaimNames.Email, usuarioBuscado.Email!),
+                new Claim(JwtRegisteredClaimNames.Jti, usuarioBuscado.IdUsuario.ToString()),
+                new Claim(JwtRegisteredClaimNames.Typ, usuarioBuscado.IdTipoUsuarioNavigation!.Titulo)
+            };
 
             //4 = Gerar o token
             var token = new JwtSecurityToken(
